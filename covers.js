@@ -146,6 +146,23 @@ function renderCoverCredits(container, credits) {
 }
 
 // 2. 修改：渲染函數加入狀態維持與 iframe 動態生成
+function appendSourceChannel(row, channel) {
+  const name = typeof channel?.name === 'string' ? channel.name.trim() : '';
+  if (!name) return;
+  row.append('｜來源頻道：' + name);
+  let url;
+  try { url = new URL(channel.url); } catch { return; }
+  if (url.protocol !== 'https:' || !['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) return;
+  const link = document.createElement('a');
+  link.className = 'source-channel-link';
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', '前往 ' + name + ' 的 YouTube 頻道（另開分頁）');
+  link.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32"><path fill="#ff0033" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.121 2.136c1.872.505 9.377.505 9.377.505s7.505 0 9.376-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="white" d="m9.545 15.568 6.273-3.568-6.273-3.568z"/></svg>';
+  row.append(link);
+}
+
 function renderCovers(covers) {
   const container = document.getElementById('coverList');
   const isEmbedEnabled = document.getElementById('embedToggle')?.checked || false;
@@ -230,6 +247,7 @@ function renderCovers(covers) {
     renderCoverCredits(element, covers[index].credits);
   });
   
+  container.querySelectorAll('.cover-date').forEach((row, i) => appendSourceChannel(row, covers[i].sourceChannel));
   bindDetailsEvents();
 }
 
