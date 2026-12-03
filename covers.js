@@ -149,7 +149,10 @@ function renderCoverCredits(container, credits) {
 function appendSourceChannel(row, channel) {
   const name = typeof channel?.name === 'string' ? channel.name.trim() : '';
   if (!name) return;
-  row.append('｜來源頻道：' + name);
+  const source = document.createElement('span');
+  source.className = 'cover-source';
+  source.append('來源頻道：', name);
+  row.append(source);
   let url;
   try { url = new URL(channel.url); } catch { return; }
   if (url.protocol !== 'https:' || !['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) return;
@@ -160,7 +163,12 @@ function appendSourceChannel(row, channel) {
   link.rel = 'noopener noreferrer';
   link.setAttribute('aria-label', '前往 ' + name + ' 的 YouTube 頻道（另開分頁）');
   link.innerHTML = '<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14"/><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>';
-  row.append(link);
+  // Keep the final character and the external-link icon on the same line.
+  const chars = Array.from(name);
+  const tail = document.createElement('span');
+  tail.className = 'cover-source-tail';
+  tail.append(chars.pop(), link);
+  source.replaceChildren('來源頻道：' + chars.join(''), tail);
 }
 
 function renderCovers(covers) {
