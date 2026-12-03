@@ -1022,3 +1022,11 @@ details[open] .triangle-icon {
 
 .source-channel-link { display: inline-flex; vertical-align: middle; margin-inline-start: 0.4em; }
 .cover-date { overflow-wrap: anywhere; }
+
+.cover-source::before { content: '｜'; }
+.cover-source-tail { white-space: nowrap; }
+@media (max-width: 599px) {
+  .cover-source { display: block; margin-top: 2px; }
+  .cover-source::before { content: none; }
+  .cover-source .source-channel-link { min-width: 24px; min-height: 24px; align-items: center; justify-content: center; margin-inline-start: 0; }
+}
