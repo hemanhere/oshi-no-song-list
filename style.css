@@ -1019,3 +1019,6 @@ details[open] .triangle-icon {
     column-gap: 0.5rem;
   }
 }
+
+.source-channel-link { display: inline-flex; vertical-align: middle; margin-inline-start: 0.4em; }
+.cover-date { overflow-wrap: anywhere; }
