@@ -1,10 +1,9 @@
-// common.js
 let lastScrollY = window.scrollY;
 
 window.addEventListener('scroll', () => {
   const currentScrollY = window.scrollY;
   const topBar = document.querySelector('.top-bar');
-  const controls = document.querySelector('.controls'); // about 頁面沒有 controls，會是 null
+  const controls = document.querySelector('.controls');
 
   if (!topBar) return;
 
@@ -26,7 +25,6 @@ window.addEventListener('scroll', () => {
   lastScrollY = currentScrollY;
 });
 
-// 確保 DOM 載入後綁定 MENU 事件
 document.addEventListener('DOMContentLoaded', () => {
   const menuToggleBtn = document.getElementById('menuToggleBtn');
   const menuNav = document.getElementById('menuNav');
@@ -36,12 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       menuNav.classList.toggle('hidden');
     });
-    // 點擊畫面其他地方自動收起選單
+    // Close the menu when clicking outside it.
     document.addEventListener('click', () => menuNav.classList.add('hidden'));
   }
 });
 
-// 顯示資料載入失敗訊息，提供重新載入按鈕
+// Show an error with a retry action.
 function showLoadError(containerId, message, retryLoad) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -67,7 +65,7 @@ function showLoadError(containerId, message, retryLoad) {
   errorBox.append(description, retryButton);
   container.replaceChildren(errorBox);
 }
-// 顯示載入中或空列表等一般狀態
+// Announce loading and empty states.
 function showListStatus(containerId, message) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -79,7 +77,22 @@ function showListStatus(containerId, message) {
 
   container.replaceChildren(status);
 }
-// 整理選填網址；未填寫時回傳空字串
+// Escape data used in HTML text and quoted attributes.
+const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => htmlEntities[character]);
+}
+
+// Keep only absolute HTTP(S) links.
 function getOptionalUrl(value) {
-  return typeof value === 'string' ? value.trim() : '';
+  const url = typeof value === 'string' ? value.trim() : '';
+  if (!url) return '';
+
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'https:' || protocol === 'http:' ? url : '';
+  } catch {
+    return '';
+  }
 }

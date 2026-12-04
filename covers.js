@@ -1,35 +1,6 @@
 let coversData = [];
 let coversLoadState = 'idle';
 let currentlyOpenOrder = null;
-//let lastScrollY = window.scrollY;
-
-/*window.addEventListener('scroll', () => {
-  const currentScrollY = window.scrollY;
-  const topBar = document.querySelector('.top-bar');
-  const controls = document.querySelector('.controls');
-
-  if (!topBar || !controls) return;
-
-  // 防止手機端彈跳捲動 (Elastic scrolling) 產生負值
-  if (currentScrollY <= 0) {
-    topBar.classList.remove('hide-header');
-    controls.classList.remove('hide-header');
-    return;
-  }
-
-  // 向下捲動超過 60px 時完全隱藏兩個區塊
-  if (currentScrollY > lastScrollY && currentScrollY > 60) {
-    topBar.classList.add('hide-header');
-    controls.classList.add('hide-header');
-  } 
-  // 向上捲動時立刻完整恢復顯示
-  else if (currentScrollY < lastScrollY) {
-    topBar.classList.remove('hide-header');
-    controls.classList.remove('hide-header');
-  }
-
-  lastScrollY = currentScrollY;
-});*/
 
 function getYouTubeId(url) {
   if (!url) return '';
@@ -42,7 +13,6 @@ function getYouTubeThumbnail(url) {
   return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : '';
 }
 
-// 載入翻唱歌曲資料
 async function fetchCovers() {
   coversLoadState = 'loading';
   showListStatus('coverList', '正在載入翻唱作品，請稍候…');
@@ -65,7 +35,6 @@ async function fetchCovers() {
   }
 }
 
-// 顯示製作名單：姓名與職務以純文字呈現
 function renderCoverCredits(container, credits) {
   container.replaceChildren();
 
@@ -103,13 +72,12 @@ function renderCoverCredits(container, credits) {
     person.append(nameLabel);
     item.append(roleLabel, person);
 
-    const rawUrl = getOptionalUrl(credit.url);
+    const rawUrl = typeof credit.url === 'string' ? credit.url.trim() : '';
 
     if (rawUrl) {
       try {
         const url = new URL(rawUrl);
 
-        // 僅為有效的 HTTP／HTTPS 網址建立連結
         if (url.protocol === 'https:' || url.protocol === 'http:') {
           const link = document.createElement('a');
           link.href = url.href;
@@ -133,7 +101,7 @@ function renderCoverCredits(container, credits) {
           person.append(link);
         }
       } catch {
-        // 網址無法解析時，仍保留職務與姓名
+        // Keep the credit text when the URL is invalid.
       }
     }
 
@@ -145,7 +113,6 @@ function renderCoverCredits(container, credits) {
   }
 }
 
-// 2. 修改：渲染函數加入狀態維持與 iframe 動態生成
 function appendSourceChannel(row, channel) {
   const name = typeof channel?.name === 'string' ? channel.name.trim() : '';
   if (!name) return;
@@ -163,7 +130,7 @@ function appendSourceChannel(row, channel) {
   link.rel = 'noopener noreferrer';
   link.setAttribute('aria-label', '前往 ' + name + ' 的 YouTube 頻道（另開分頁）');
   link.innerHTML = '<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14"/><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>';
-  // Keep the final character and the external-link icon on the same line.
+  // Keep the last character and link icon together.
   const chars = Array.from(name);
   const tail = document.createElement('span');
   tail.className = 'cover-source-tail';
@@ -176,7 +143,6 @@ function renderCovers(covers) {
   const isEmbedEnabled = document.getElementById('embedToggle')?.checked || false;
 
   if (covers.length === 0) {
-    //container.innerHTML = '<p class="no-result">查無相關翻唱歌曲</p>';
     showListStatus(
       'coverList',
       coversData.length === 0
@@ -194,38 +160,25 @@ function renderCovers(covers) {
     const isOpen = (currentlyOpenOrder === cover.order.toString());
     const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}` : '';
 
-    // 關鍵修改 1：將播放網址存於 data-src，僅在預設展開時填入 src
-    /*const embedHtml = (isEmbedEnabled && videoId) ? `
-      <div class="details-preview">
-        <div class="embed-container">
-          <iframe 
-            data-src="${embedUrl}" 
-            src="${isOpen ? embedUrl : ''}" 
-            allowfullscreen 
-            loading="lazy">
-          </iframe>
-        </div>
-      </div>
-    ` : '';*/
-    // 先建立空容器，卡片展開時才建立播放器
+    // Create the player only when the card opens.
     const embedHtml = (isEmbedEnabled && videoId) ? `
       <div class="details-preview" data-embed-url="${embedUrl}"></div>
     ` : '';
     return `
-    <details class="song-card" data-order="${cover.order}" ${isOpen ? 'open' : ''}>
+    <details class="song-card" data-order="${escapeHtml(cover.order)}" ${isOpen ? 'open' : ''}>
       <summary class="cover-summary">
-        <span class="cover-order">#${cover.order}</span>
+        <span class="cover-order">#${escapeHtml(cover.order)}</span>
         ${getYouTubeThumbnail(coverUrl) ? `
           <img src="${getYouTubeThumbnail(coverUrl)}" alt="縮圖" class="cover-thumb-first-layer" loading="lazy">
         ` : ''}
         ${coverUrl
-          ? `<a href="${coverUrl}" target="_blank" class="cover-title-link" onclick="event.stopPropagation();">
-              ${cover.title}
+          ? `<a href="${escapeHtml(coverUrl)}" target="_blank" class="cover-title-link" onclick="event.stopPropagation();">
+              ${escapeHtml(cover.title)}
             </a>`
           : `<span class="cover-title-link">
-              ${cover.title} <small>（影片連結待補）</small>
+              ${escapeHtml(cover.title)} <small>（影片連結待補）</small>
             </span>`}
-        <span class="cover-date">發布日期：${cover.releaseDate}</span>
+        <span class="cover-date">發布日期：${escapeHtml(cover.releaseDate)}</span>
         <div class="details-hint">
           詳細資訊 <span class="triangle-icon">▼</span>
         </div>
@@ -235,31 +188,30 @@ function renderCovers(covers) {
         <div class="details-info">
           <p><strong>本家樣：</strong> 
             ${originalUrl
-              ? `<a href="${originalUrl}" target="_blank" class="btn-link">${cover.originalTitle || '點我看本家樣'} </a>`
-              : `<span>${cover.originalTitle || ''}</span> <span style="color: #888;">(連結待補)</span>`}
+              ? `<a href="${escapeHtml(originalUrl)}" target="_blank" class="btn-link">${escapeHtml(cover.originalTitle || '點我看本家樣')} </a>`
+              : `<span>${escapeHtml(cover.originalTitle || '')}</span> <span style="color: #888;">(連結待補)</span>`}
           </p>
           <p><strong>カラオケ (伴奏)：</strong> 
             ${karaokeUrl
-              ? `<a href="${karaokeUrl}" target="_blank" class="btn-link">${cover.karaokeTitle || '點我看 YT 伴奏'} </a>`
+              ? `<a href="${escapeHtml(karaokeUrl)}" target="_blank" class="btn-link">${escapeHtml(cover.karaokeTitle || '點我看 YT 伴奏')} </a>`
               : '<span style="color: #888;">(待補)</span>'}
           </p>
           <div class="cover-credits"></div>
-          <p><strong>備註：</strong> ${cover.note || '無'}</p>
+          <p><strong>備註：</strong> <span class="song-note"></span></p>
         </div>
         ${embedHtml}
       </div>
     </details>
   `}).join('');
-  // 依目前搜尋、排序後的順序，填入各張卡片的製作名單
-  container.querySelectorAll('.cover-credits').forEach((element, index) => {
-    renderCoverCredits(element, covers[index].credits);
+  container.querySelectorAll('.song-card').forEach((card, index) => {
+    const cover = covers[index];
+    card.querySelector('.song-note').textContent = cover.note || '無';
+    renderCoverCredits(card.querySelector('.cover-credits'), cover.credits);
+    appendSourceChannel(card.querySelector('.cover-date'), cover.sourceChannel);
   });
-  
-  container.querySelectorAll('.cover-date').forEach((row, i) => appendSourceChannel(row, covers[i].sourceChannel));
   bindDetailsEvents();
 }
 
-// 依卡片展開狀態建立或移除播放器
 function updateCoverMedia(details) {
   const preview = details.querySelector('.details-preview');
   if (!preview) return;
@@ -287,13 +239,11 @@ function updateCoverMedia(details) {
   preview.replaceChildren(wrapper);
 }
 
-  // 3. 新增：綁定展開事件 (手風琴與停止播放邏輯)
-// 綁定卡片事件，管理展開狀態與播放器
 function bindDetailsEvents() {
   const detailsList = document.querySelectorAll('.song-card');
 
   detailsList.forEach(details => {
-    // 為重繪後仍保持展開的卡片建立播放器
+    // Restore the player for the open card after rendering.
     updateCoverMedia(details);
 
     details.addEventListener('toggle', function() {
@@ -315,7 +265,6 @@ function bindDetailsEvents() {
   });
 }
 
-// 處理排序與搜尋過濾
 function handleSortAndRender() {
   if (coversLoadState !== 'ready') return;
   const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -333,18 +282,8 @@ function handleSortAndRender() {
   renderCovers(filtered);
 }
 
-// 事件綁定
 document.addEventListener('DOMContentLoaded', () => {
-  // MENU 開關控制
-  /*const menuBtn = document.getElementById('menuToggleBtn');
-  const menuNav = document.getElementById('menuNav');
-  menuBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    menuNav.classList.toggle('hidden');
-  });
-  document.addEventListener('click', () => menuNav.classList.add('hidden'));*/
 
-  // 搜尋與排序事件
   const searchInput = document.getElementById('searchInput');
   const clearBtn = document.getElementById('clearSearchBtn');
   const sortSelect = document.getElementById('sortSelect');
@@ -362,12 +301,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   sortSelect.addEventListener('change', handleSortAndRender);
 
-  // 4. 新增：監聽 Toggle 切換，觸發重繪 (會依照 currentlyOpenOrder 維持開關狀態)
+  // Keep the current card open when switching player modes.
   const embedToggle = document.getElementById('embedToggle');
   if (embedToggle) {
     embedToggle.addEventListener('change', handleSortAndRender);
   }
 
-  // 初始化載入
   fetchCovers();
 });

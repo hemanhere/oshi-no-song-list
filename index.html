@@ -2,10 +2,9 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <!-- RWD 必備控制宣告 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>花咲くれは 歌單整理</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261204-render">
 </head>
 <body>
 
@@ -23,14 +22,14 @@
   </header>
 
   <main class="container">
-    <!-- 控制控制列：搜尋與排序 -->
+    <!-- Search and sorting controls -->
     <section class="controls">
       <div class="search-wrapper">
         <input type="text" id="searchInput" placeholder="🔍 以歌名、原唱搜尋或#開頭搜尋備註...">
         <button id="clearSearchBtn" class="clear-btn hidden" aria-label="清除搜尋">✕</button>
       </div>
  
-      <!-- 內嵌播放器 Toggle Switch 開關 -->
+      <!-- Player toggle -->
       <label class="embed-toggle-wrapper" title="播放模式">
         <span class="toggle-label-text">啟用播放器 </span>
         <span class="embed-toggle-switch">
@@ -52,13 +51,12 @@
       </div>
     </section>
 
-    <!-- 歌曲卡片容器 -->
     <div id="songList" class="song-list"></div>
   </main>
   <footer class="site-footer">
     <p>© 2026 <span class="footer-brand">Heman</span> / 非官方整理網站 </p>
   </footer>
-  <script src="common.js"></script>
-  <script src="app.js"></script>
+  <script src="common.js?v=20261204-render"></script>
+  <script src="app.js?v=20261204-render"></script>
 </body>
 </html>
