@@ -77,6 +77,17 @@ summary:focus-visible {
   text-overflow: ellipsis;
 }
 
+/* Home link in page titles */
+.menu-container h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu-container h1 a:focus-visible {
+  outline-color: white;
+  outline-offset: -2px;
+}
+
 .menu-btn {
   flex-shrink: 0;
   background: transparent;
